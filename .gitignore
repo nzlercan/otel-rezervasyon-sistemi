@@ -1,0 +1,28 @@
+# Java / Maven build çıktıları
+target/
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# IDE ve işletim sistemi dosyaları
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Yerel gizli konfigürasyon ve yedek dosyaları
+.env
+.env.local
+application-local.properties
+*.bak
+*.tmp
