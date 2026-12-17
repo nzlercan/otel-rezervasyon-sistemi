@@ -1,18 +1,4 @@
--- ============================================================================
--- Otel Rezervasyon ve Konaklama Yonetim Sistemi
--- Dosya: database/02_triggers.sql
--- Hedef DBMS: MySQL 8.0+ (InnoDB)
--- Kapsam: Tarih cakisma engeli, check-in/check-out oda durumu guncellemesi
---         ve rezervasyon/odeme tablolarinin otomatik denetim (audit) loglari
--- ============================================================================
-
 USE otel_db;
-
--- ----------------------------------------------------------------------------
--- 1. Cakisan Tarihli Rezervasyon Engeli (INSERT)
--- Ayni oda icin aktif (IPTAL olmayan) ve tarih araligi kesisen bir kayit
--- varsa ekleme islemini SQLSTATE '45000' ile durdurur.
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_rezervasyon_cakisma_insert;
 
 DELIMITER $$
@@ -38,17 +24,7 @@ BEGIN
         END IF;
     END IF;
 END$$
-
-DELIMITER ;
-
--- ----------------------------------------------------------------------------
--- 2. Cakisan Tarihli Rezervasyon Engeli (UPDATE)
--- Rezervasyon guncellenirken (oda degisikligi, tarih uzatma veya iptalden
--- geri alma durumunda) kendisi haric cakisan aktif kayit kontrolu yapar.
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_rezervasyon_cakisma_update;
-
-DELIMITER $$
 
 CREATE TRIGGER trg_rezervasyon_cakisma_update
 BEFORE UPDATE ON rezervasyon
@@ -75,11 +51,7 @@ END$$
 
 DELIMITER ;
 
--- ----------------------------------------------------------------------------
--- 3. Check-in Oda Durumu Guncellemesi (AFTER INSERT ON konaklama)
--- Konaklama kaydi acildiginda ilgili rezervasyona bagli odanin durumunu
--- otomatik olarak 'DOLU' yapar.
--- ----------------------------------------------------------------------------
+
 DROP TRIGGER IF EXISTS trg_konaklama_checkin_oda_dolu;
 
 DELIMITER $$
@@ -102,11 +74,7 @@ END$$
 
 DELIMITER ;
 
--- ----------------------------------------------------------------------------
--- 4. Check-out Oda ve Rezervasyon Durumu Guncellemesi (AFTER UPDATE ON konaklama)
--- gercek_cikis_zamani ilk kez dolduruldugunda ilgili odayi 'TEMIZLIKTE'
--- ve ilgili rezervasyonu 'TAMAMLANDI' durumuna gecirir.
--- ----------------------------------------------------------------------------
+
 DROP TRIGGER IF EXISTS trg_konaklama_checkout_oda_temizlik;
 
 DELIMITER $$
@@ -134,10 +102,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
--- ----------------------------------------------------------------------------
--- 5. Rezervasyon Denetim Logu (AFTER INSERT)
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_log_rezervasyon_insert;
 
 DELIMITER $$
@@ -170,10 +134,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
--- ----------------------------------------------------------------------------
--- 6. Rezervasyon Denetim Logu (AFTER UPDATE)
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_log_rezervasyon_update;
 
 DELIMITER $$
@@ -215,9 +175,7 @@ END$$
 
 DELIMITER ;
 
--- ----------------------------------------------------------------------------
--- 7. Rezervasyon Denetim Logu (AFTER DELETE)
--- ----------------------------------------------------------------------------
+
 DROP TRIGGER IF EXISTS trg_log_rezervasyon_delete;
 
 DELIMITER $$
@@ -251,9 +209,7 @@ END$$
 
 DELIMITER ;
 
--- ----------------------------------------------------------------------------
--- 8. Odeme Denetim Logu (AFTER INSERT)
--- ----------------------------------------------------------------------------
+
 DROP TRIGGER IF EXISTS trg_log_odeme_insert;
 
 DELIMITER $$
@@ -284,10 +240,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
--- ----------------------------------------------------------------------------
--- 9. Odeme Denetim Logu (AFTER UPDATE)
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_log_odeme_update;
 
 DELIMITER $$
@@ -324,10 +276,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
--- ----------------------------------------------------------------------------
--- 10. Odeme Denetim Logu (AFTER DELETE)
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_log_odeme_delete;
 
 DELIMITER $$
